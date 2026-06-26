@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railway Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #1e2d42;
+    --border: #2a3a52;
+    --border2: #3a5070;
+    --accent: #00d4ff;
+    --accent2: #0099cc;
+    --accent3: #004466;
+    --green: #00e676;
+    --green-dim: #1a3d2b;
+    --red: #ff5252;
+    --red-dim: #3d1a1a;
+    --amber: #ffc107;
+    --amber-dim: #3d300a;
+    --purple: #b388ff;
+    --purple-dim: #2a1a4d;
+    --text: #e8f4fd;
+    --text2: #8aa4c0;
+    --text3: #506478;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1829 50%, #0a1525 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 64px;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .train-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent3);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .header h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .header-sub {
+    font-size: 0.7rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .db-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .db-status:hover { border-color: var(--accent); color: var(--accent); }
+
+  .db-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* LAYOUT */
+  .app {
+    display: flex;
+    height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 0 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-label {
+    font-size: 0.65rem;
+    font-family: var(--mono);
+    color: var(--text3);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0 0.5rem 0.5rem;
+    display: block;
+  }
+
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-btn.active { background: var(--accent3); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+
+  .nav-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .nav-btn.active .nav-icon { background: rgba(0,212,255,0.15); }
+
+  .nav-count {
+    margin-left: auto;
+    background: var(--surface3);
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 20px;
+    min-width: 24px;
+    text-align: center;
+  }
+  .nav-btn.active .nav-count { background: rgba(0,212,255,0.2); color: var(--accent); }
+
+  .sidebar-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1rem 0;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tab-content { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+  .tab-content.active { display: flex; }
+
+  /* TABLE TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.03em;
+  }
+
+  .toolbar-subtitle {
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    color: var(--text3);
+    margin-left: 4px;
+  }
+
+  .toolbar-spacer { flex: 1; }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    min-width: 200px;
+  }
+
+  .search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    width: 100%;
+  }
+  .search-box input::placeholder { color: var(--text3); }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface3); border-color: var(--border2); color: var(--text); }
+
+  .btn-primary {
+    background: var(--accent3);
+    border-color: var(--accent2);
+    color: var(--accent);
+  }
+  .btn-primary:hover { background: rgba(0,212,255,0.15); border-color: var(--accent); }
+
+  .btn-danger {
+    background: var(--red-dim);
+    border-color: #8b3333;
+    color: var(--red);
+  }
+  .btn-danger:hover { background: rgba(255,82,82,0.2); }
+
+  .btn-success {
+    background: var(--green-dim);
+    border-color: #1a6636;
+    color: var(--green);
+  }
+  .btn-success:hover { background: rgba(0,230,118,0.2); }
+
+  /* TABLE AREA */
+  .table-area {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem 1.5rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 10px 12px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--accent); }
+  th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+  th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: rgba(0,212,255,0.04); }
+  tbody tr.highlight-new {
+    animation: highlightRow 2s ease-out forwards;
+  }
+  @keyframes highlightRow {
+    0% { background: rgba(0,230,118,0.15); }
+    100% { background: transparent; }
+  }
+  tbody tr.highlight-update {
+    animation: highlightUpdate 2s ease-out forwards;
+  }
+  @keyframes highlightUpdate {
+    0% { background: rgba(0,212,255,0.15); }
+    100% { background: transparent; }
+  }
+
+  td {
+    padding: 9px 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 0.77rem;
+    white-space: nowrap;
+  }
+
+  td.pk {
+    color: var(--amber);
+    font-weight: 500;
+  }
+
+  td.fk { color: var(--purple); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-family: var(--mono);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge-male { background: rgba(0,153,204,0.2); color: #66ccff; border: 1px solid rgba(0,153,204,0.3); }
+  .badge-female { background: rgba(255,105,180,0.2); color: #ffb3d1; border: 1px solid rgba(255,105,180,0.3); }
+  .badge-other { background: rgba(179,136,255,0.2); color: var(--purple); border: 1px solid rgba(179,136,255,0.3); }
+  .badge-success { background: var(--green-dim); color: var(--green); border: 1px solid #1a6636; }
+  .badge-danger { background: var(--red-dim); color: var(--red); border: 1px solid #8b3333; }
+  .badge-warning { background: var(--amber-dim); color: var(--amber); border: 1px solid #7a5c00; }
+  .badge-info { background: var(--accent3); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  .badge-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(179,136,255,0.3); }
+
+  .action-cell {
+    display: flex;
+    gap: 4px;
+  }
+
+  .action-btn {
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text3);
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .action-btn:hover { color: var(--text); border-color: var(--border2); }
+  .action-btn.edit:hover { color: var(--accent); border-color: var(--accent2); background: var(--accent3); }
+  .action-btn.del:hover { color: var(--red); border-color: #8b3333; background: var(--red-dim); }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: min(560px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .modal-header {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+
+  .modal-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .modal-subtitle {
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    color: var(--text3);
+    margin-left: auto;
+  }
+
+  .modal-close {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text3);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.1s;
+    margin-left: auto;
+  }
+  .modal-close:hover { color: var(--red); border-color: #8b3333; }
+
+  .modal-body { padding: 1.5rem; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-grid .full { grid-column: 1/-1; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-label {
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    color: var(--text3);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .required::after { content: ' *'; color: var(--red); }
+
+  .form-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .form-input:focus { border-color: var(--accent2); }
+  .form-input:disabled { color: var(--text3); cursor: not-allowed; }
+  .form-input.error { border-color: var(--red); }
+
+  .form-error {
+    font-size: 0.68rem;
+    font-family: var(--mono);
+    color: var(--red);
+    display: none;
+  }
+  .form-error.show { display: block; }
+
+  select.form-input option { background: var(--surface2); }
+
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 300px;
+    max-width: 420px;
+    pointer-events: all;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } }
+
+  .toast.success { border-left: 3px solid var(--green); }
+  .toast.error { border-left: 3px solid var(--red); }
+  .toast.info { border-left: 3px solid var(--accent); }
+  .toast.warning { border-left: 3px solid var(--amber); }
+
+  .toast-icon { font-size: 16px; margin-top: 1px; }
+  .toast-content { flex: 1; }
+  .toast-title { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+  .toast-msg { font-size: 0.72rem; font-family: var(--mono); color: var(--text2); margin-top: 2px; line-height: 1.4; }
+
+  /* LOG PANEL */
+  .log-panel {
+    height: 140px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .log-header {
+    padding: 6px 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text3);
+    position: sticky;
+    top: 0;
+  }
+
+  .log-entry {
+    padding: 4px 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    border-bottom: 1px solid rgba(42,58,82,0.4);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .log-time { color: var(--text3); white-space: nowrap; }
+  .log-sql { color: var(--amber); flex: 1; word-break: break-all; }
+  .log-sql .kw { color: #66d9ef; }
+  .log-sql .tbl { color: var(--green); }
+  .log-sql .val { color: #e6db74; }
+  .log-ok { color: var(--green); white-space: nowrap; }
+  .log-err { color: var(--red); white-space: nowrap; }
+
+  /* CONFIRM DIALOG */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 600;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: min(440px, 95vw);
+  }
+  .confirm-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.75rem; }
+  .confirm-msg { font-size: 0.82rem; color: var(--text2); line-height: 1.6; margin-bottom: 1.2rem; }
+  .confirm-row-info {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-bottom: 1.2rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  .stat-num {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* AVAILABILITY CHECK */
+  .avail-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* SQL SETUP MODAL */
+  .sql-setup pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--green);
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <div class="train-icon">🚆</div>
+    <div>
+      <div class="header h1" style="font-size:1rem;font-weight:700;color:var(--accent);letter-spacing:0.05em;">RAILWAY MGMT SYSTEM</div>
+      <div class="header-sub">DATABASE INTERFACE v1.0</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="save-indicator" style="font-family:var(--mono);font-size:0.68rem;color:var(--green);opacity:0.4;transition:opacity 0.4s;white-space:nowrap">💾 Saved</span>
+    <div class="db-status" onclick="showSQLSetup()">
+      <div class="db-dot"></div>
+      <span>MySQL · localhost:3306 · railway_db</span>
+    </div>
+    <button class="btn" onclick="clearAllData()" style="border-color:#8b3333;color:var(--red)" title="Wipe all localStorage data">🗑 Clear Data</button>
+    <button class="btn btn-primary" onclick="showSQLSetup()">⚙ SQL Setup</button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <span class="sidebar-label">Tables</span>
+      <button class="nav-btn active" onclick="switchTab('passengers')" id="nav-passengers">
+        <div class="nav-icon">👤</div>
+        Passengers
+        <span class="nav-count" id="cnt-passengers">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('trains')" id="nav-trains">
+        <div class="nav-icon">🚂</div>
+        Trains
+        <span class="nav-count" id="cnt-trains">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('stations')" id="nav-stations">
+        <div class="nav-icon">🏛</div>
+        Stations
+        <span class="nav-count" id="cnt-stations">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('tickets')" id="nav-tickets">
+        <div class="nav-icon">🎫</div>
+        Tickets
+        <span class="nav-count" id="cnt-tickets">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('payments')" id="nav-payments">
+        <div class="nav-icon">💳</div>
+        Payments
+        <span class="nav-count" id="cnt-payments">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('schedules')" id="nav-schedules">
+        <div class="nav-icon">📅</div>
+        Schedules
+        <span class="nav-count" id="cnt-schedules">0</span>
+      </button>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <span class="sidebar-label">Views</span>
+      <button class="nav-btn" onclick="switchTab('train_passengers')">
+        <div class="nav-icon">🔗</div>
+        Train ↔ Pass.
+      </button>
+      <button class="nav-btn" onclick="switchTab('train_stations')">
+        <div class="nav-icon">🗺</div>
+        Train ↔ Stn.
+      </button>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <button class="nav-btn" onclick="checkAvailability()">
+        <div class="nav-icon">🔍</div>
+        Check Availability
+      </button>
+      <button class="nav-btn" onclick="exportSQL()">
+        <div class="nav-icon">📤</div>
+        Export SQL
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main-area">
+
+    <!-- ===================== PASSENGERS ===================== -->
+    <section class="tab-content active" id="tab-passengers">
+      <div class="toolbar">
+        <div>
+          <span class="toolbar-title">Passengers</span>
+          <span class="toolbar-subtitle">passengers table</span>
+        </div>
+        <div class="search-box">
+          <span style="color:var(--text3);font-size:12px">🔍</span>
+          <input type="text" placeholder="Search passengers..." oninput="filterTable('passengers', this.value)">
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-primary" onclick="openModal('passengers','add')">+ Add Passenger</button>
+      </div>
+      <div class="stats-bar" id="stats-passengers"></div>
+      <div class="table-area">
+        <table id="tbl-passengers">
+          <thead><tr>
+            <th onclick="sortTable('passengers','passenger_id')">passenger_id 🔑</th>
+            <th onclick="sortTable('passengers','name')">name</th>
+            <th onclick="sortTable('passengers','age')">age</th>
+            <th onclick="sortTable('passengers','gender')">gender</th>
+            <th onclick="sortTable('passengers','phone_no')">phone_no</th>
+            <th>actions</th>
+          </tr></thead>
+          <tbody id="tbody-passengers">
+            <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👤</div>No passengers yet. Click "+ Add Passenger" to begin.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="log-panel">
+        <div class="log-header">📋 SQL Log — passengers<span style="margin-left:auto;cursor:pointer" onclick="clearLog('passengers')">clear</span></div>
+        <div id="log-passengers"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TRAINS ===================== -->
+    <section class="tab-content" id="tab-trains">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Trains</span><span class="toolbar-subtitle">trains table</span></div>
+        <div class="search-box">
+          <span style="color:var(--text3);font-size:12px">🔍</span>
+          <input type="text" placeholder="Search trains..." oninput="filterTable('trains', this.value)">
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-primary" onclick="openModal('trains','add')">+ Add Train</button>
+      </div>
+      <div class="stats-bar" id="stats-trains"></div>
+      <div class="table-area">
+        <table id="tbl-trains">
+          <thead><tr>
+            <th onclick="sortTable('trains','train_id')">train_id 🔑</th>
+            <th onclick="sortTable('trains','train_name')">train_name</th>
+            <th onclick="sortTable('trains','source')">source</th>
+            <th onclick="sortTable('trains','destination')">destination</th>
+            <th onclick="sortTable('trains','total_seats')">total_seats</th>
+            <th>booked seats</th>
+            <th>actions</th>
+          </tr></thead>
+          <tbody id="tbody-trains">
+            <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🚂</div>No trains yet. Click "+ Add Train" to begin.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="log-panel">
+        <div class="log-header">📋 SQL Log — trains<span style="margin-left:auto;cursor:pointer" onclick="clearLog('trains')">clear</span></div>
+        <div id="log-trains"></div>
+      </div>
+    </section>
+
+    <!-- ===================== STATIONS ===================== -->
+    <section class="tab-content" id="tab-stations">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Stations</span><span class="toolbar-subtitle">stations table</span></div>
+        <div class="search-box">
+          <span style="color:var(--text3);font-size:12px">🔍</span>
+          <input type="text" placeholder="Search stations..." oninput="filterTable('stations', this.value)">
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-primary" onclick="openModal('stations','add')">+ Add Station</button>
+      </div>
+      <div class="stats-bar" id="stats-stations"></div>
+      <div class="table-area">
+        <table id="tbl-stations">
+          <thead><tr>
+            <th onclick="sortTable('stations','station_id')">station_id 🔑</th>
+            <th onclick="sortTable('stations','station_name')">station_name</th>
+            <th onclick="sortTable('stations','location')">location</th>
+            <th onclick="sortTable('stations','platform_no')">platform_no</th>
+            <th>actions</th>
+          </tr></thead>
+          <tbody id="tbody-stations">
+            <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🏛</div>No stations yet. Click "+ Add Station" to begin.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="log-panel">
+        <div class="log-header">📋 SQL Log — stations<span style="margin-left:auto;cursor:pointer" onclick="clearLog('stations')">clear</span></div>
+        <div id="log-stations"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TICKETS ===================== -->
+    <section class="tab-content" id="tab-tickets">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Tickets</span><span class="toolbar-subtitle">tickets table</span></div>
+        <div class="search-box">
+          <span style="color:var(--text3);font-size:12px">🔍</span>
+          <input type="text" placeholder="Search tickets..." oninput="filterTable('tickets', this.value)">
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-success" onclick="openModal('tickets','add')">🎫 Book Ticket</button>
+      </div>
+      <div class="stats-bar" id="stats-tickets"></div>
+      <div class="table-area">
+        <table id="tbl-tickets">
+          <thead><tr>
+            <th onclick="sortTable('tickets','ticket_id')">ticket_id 🔑</th>
+            <th>train_id 🔗</th>
+            <th>passenger_id 🔗</th>
+            <th onclick="sortTable('tickets','journey_date')">journey_date</th>
+            <th onclick="sortTable('tickets','seat_no')">seat_no</th>
+            <th>status</th>
+            <th>actions</th>
+          </tr></thead>
+          <tbody id="tbody-tickets">
+            <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🎫</div>No tickets yet. Click "Book Ticket" to begin.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="log-panel">
+        <div class="log-header">📋 SQL Log — tickets<span style="margin-left:auto;cursor:pointer" onclick="clearLog('tickets')">clear</span></div>
+        <div id="log-tickets"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PAYMENTS ===================== -->
+    <section class="tab-content" id="tab-payments">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Payments</span><span class="toolbar-subtitle">payments table</span></div>
+        <div class="search-box">
+          <span style="color:var(--text3);font-size:12px">🔍</span>
+          <input type="text" placeholder="Search payments..." oninput="filterTable('payments', this.value)">
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-primary" onclick="openModal('payments','add')">+ Add Payment</button>
+      </div>
+      <div class="stats-bar" id="stats-payments"></div>
+      <div class="table-area">
+        <table id="tbl-payments">
+          <thead><tr>
+            <th onclick="sortTable('payments','payment_id')">payment_id 🔑</th>
+            <th>ticket_id 🔗</th>
+            <th>passenger_id 🔗</th>
+            <th onclick="sortTable('payments','amount')">amount (₹)</th>
+            <th onclick="sortTable('payments','payment_date')">payment_date</th>
+            <th>refund_status</th>
+            <th>actions</th>
+          </tr></thead>
+          <tbody id="tbody-payments">
+            <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💳</div>No payments yet. Click "+ Add Payment" to begin.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="log-panel">
+        <div class="log-header">📋 SQL Log — payments<span style="margin-left:auto;cursor:pointer" onclick="clearLog('payments')">clear</span></div>
+        <div id="log-payments"></div>
+      </div>
+    </section>
+
+    <!-- ===================== SCHEDULES ===================== -->
+    <section class="tab-content" id="tab-schedules">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Schedules</span><span class="toolbar-subtitle">schedules table</span></div>
+        <div class="search-box">
+          <span style="color:var(--text3);font-size:12px">🔍</span>
+          <input type="text" placeholder="Search schedules..." oninput="filterTable('schedules', this.value)">
+        </div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-primary" onclick="openModal('schedules','add')">+ Add Schedule</button>
+      </div>
+      <div class="stats-bar" id="stats-schedules"></div>
+      <div class="table-area">
+        <table id="tbl-schedules">
+          <thead><tr>
+            <th onclick="sortTable('schedules','schedule_id')">schedule_id 🔑</th>
+            <th>train_id 🔗</th>
+            <th>station_id 🔗</th>
+            <th onclick="sortTable('schedules','arrival_time')">arrival_time</th>
+            <th onclick="sortTable('schedules','departure_time')">departure_time</th>
+            <th>delay_status</th>
+            <th>delay_mins</th>
+            <th>actions</th>
+          </tr></thead>
+          <tbody id="tbody-schedules">
+            <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📅</div>No schedules yet. Click "+ Add Schedule" to begin.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="log-panel">
+        <div class="log-header">📋 SQL Log — schedules<span style="margin-left:auto;cursor:pointer" onclick="clearLog('schedules')">clear</span></div>
+        <div id="log-schedules"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TRAIN-PASSENGERS VIEW ===================== -->
+    <section class="tab-content" id="tab-train_passengers">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Train ↔ Passenger View</span><span class="toolbar-subtitle">JOIN tickets, passengers, trains</span></div>
+      </div>
+      <div class="table-area">
+        <table>
+          <thead><tr>
+            <th>ticket_id</th>
+            <th>train_id</th>
+            <th>train_name</th>
+            <th>passenger_id</th>
+            <th>passenger_name</th>
+            <th>seat_no</th>
+            <th>journey_date</th>
+            <th>status</th>
+          </tr></thead>
+          <tbody id="tbody-train_passengers">
+            <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🔗</div>Book tickets to see train–passenger associations.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== TRAIN-STATIONS VIEW ===================== -->
+    <section class="tab-content" id="tab-train_stations">
+      <div class="toolbar">
+        <div><span class="toolbar-title">Train ↔ Station View</span><span class="toolbar-subtitle">JOIN schedules, trains, stations</span></div>
+      </div>
+      <div class="table-area">
+        <table>
+          <thead><tr>
+            <th>schedule_id</th>
+            <th>train_id</th>
+            <th>train_name</th>
+            <th>station_id</th>
+            <th>station_name</th>
+            <th>platform_no</th>
+            <th>arrival_time</th>
+            <th>departure_time</th>
+            <th>status</th>
+          </tr></thead>
+          <tbody id="tbody-train_stations">
+            <tr><td colspan="9"><div class="empty-state"><div class="empty-icon">🗺</div>Add schedules to see train–station associations.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Passengers Modal -->
+<div class="modal-overlay" id="modal-passengers">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">👤</span>
+      <div class="modal-title" id="modal-passengers-title">Add Passenger</div>
+      <span class="modal-subtitle" id="modal-passengers-mode">INSERT</span>
+      <button class="modal-close" onclick="closeModal('passengers')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label required">passenger_id</label>
+          <input type="text" class="form-input" id="f_pass_id" placeholder="e.g. P001">
+          <span class="form-error" id="err-pass_id"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">name</label>
+          <input type="text" class="form-input" id="f_pass_name" placeholder="Full name">
+          <span class="form-error" id="err-pass_name"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">age</label>
+          <input type="number" class="form-input" id="f_pass_age" placeholder="Must be > 0" min="1" max="120">
+          <span class="form-error" id="err-pass_age"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">gender</label>
+          <select class="form-input" id="f_pass_gender">
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          <span class="form-error" id="err-pass_gender"></span>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">phone_no</label>
+          <input type="text" class="form-input" id="f_pass_phone" placeholder="10-digit phone number">
+          <span class="form-error" id="err-pass_phone"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('passengers')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecord('passengers')">Save Passenger</button>
+    </div>
+  </div>
+</div>
+
+<!-- Trains Modal -->
+<div class="modal-overlay" id="modal-trains">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">🚂</span>
+      <div class="modal-title" id="modal-trains-title">Add Train</div>
+      <span class="modal-subtitle" id="modal-trains-mode">INSERT</span>
+      <button class="modal-close" onclick="closeModal('trains')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label required">train_id</label>
+          <input type="text" class="form-input" id="f_train_id" placeholder="e.g. T001">
+          <span class="form-error" id="err-train_id"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">train_name</label>
+          <input type="text" class="form-input" id="f_train_name" placeholder="e.g. Rajdhani Express">
+        </div>
+        <div class="form-group">
+          <label class="form-label required">source</label>
+          <input type="text" class="form-input" id="f_train_source" placeholder="e.g. New Delhi">
+        </div>
+        <div class="form-group">
+          <label class="form-label required">destination</label>
+          <input type="text" class="form-input" id="f_train_dest" placeholder="e.g. Mumbai">
+        </div>
+        <div class="form-group full">
+          <label class="form-label required">total_seats</label>
+          <input type="number" class="form-input" id="f_train_seats" placeholder="e.g. 200" min="1">
+          <span class="form-error" id="err-train_seats"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('trains')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecord('trains')">Save Train</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stations Modal -->
+<div class="modal-overlay" id="modal-stations">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">🏛</span>
+      <div class="modal-title" id="modal-stations-title">Add Station</div>
+      <span class="modal-subtitle" id="modal-stations-mode">INSERT</span>
+      <button class="modal-close" onclick="closeModal('stations')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label required">station_id</label>
+          <input type="text" class="form-input" id="f_stn_id" placeholder="e.g. S001">
+          <span class="form-error" id="err-stn_id"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">station_name</label>
+          <input type="text" class="form-input" id="f_stn_name" placeholder="e.g. New Delhi Railway Station">
+        </div>
+        <div class="form-group">
+          <label class="form-label">location</label>
+          <input type="text" class="form-input" id="f_stn_location" placeholder="e.g. New Delhi, Delhi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">platform_no</label>
+          <input type="number" class="form-input" id="f_stn_platform" placeholder="e.g. 5" min="1">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('stations')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecord('stations')">Save Station</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tickets Modal -->
+<div class="modal-overlay" id="modal-tickets">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">🎫</span>
+      <div class="modal-title" id="modal-tickets-title">Book Ticket</div>
+      <span class="modal-subtitle" id="modal-tickets-mode">INSERT</span>
+      <button class="modal-close" onclick="closeModal('tickets')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label required">ticket_id</label>
+          <input type="text" class="form-input" id="f_tick_id" placeholder="e.g. TK001">
+          <span class="form-error" id="err-tick_id"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">train_id (FK)</label>
+          <select class="form-input" id="f_tick_train">
+            <option value="">Select Train</option>
+          </select>
+          <span class="form-error" id="err-tick_train"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">passenger_id (FK)</label>
+          <select class="form-input" id="f_tick_pass">
+            <option value="">Select Passenger</option>
+          </select>
+          <span class="form-error" id="err-tick_pass"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">seat_no</label>
+          <input type="text" class="form-input" id="f_tick_seat" placeholder="e.g. A12">
+          <span class="form-error" id="err-tick_seat"></span>
+        </div>
+        <div class="form-group full">
+          <label class="form-label required">journey_date</label>
+          <input type="date" class="form-input" id="f_tick_date">
+          <span class="form-error" id="err-tick_date"></span>
+        </div>
+        <div class="form-group full" id="avail-info" style="display:none"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('tickets')">Cancel</button>
+      <button class="btn btn-success" onclick="saveRecord('tickets')">🎫 Book Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payments Modal -->
+<div class="modal-overlay" id="modal-payments">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">💳</span>
+      <div class="modal-title" id="modal-payments-title">Add Payment</div>
+      <span class="modal-subtitle" id="modal-payments-mode">INSERT</span>
+      <button class="modal-close" onclick="closeModal('payments')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label required">payment_id</label>
+          <input type="text" class="form-input" id="f_pay_id" placeholder="e.g. PAY001">
+          <span class="form-error" id="err-pay_id"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">ticket_id (FK)</label>
+          <select class="form-input" id="f_pay_ticket">
+            <option value="">Select Ticket</option>
+          </select>
+          <span class="form-error" id="err-pay_ticket"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">passenger_id (FK)</label>
+          <select class="form-input" id="f_pay_pass">
+            <option value="">Select Passenger</option>
+          </select>
+          <span class="form-error" id="err-pay_pass"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">amount (₹)</label>
+          <input type="number" class="form-input" id="f_pay_amount" placeholder="Must be > 0" min="1">
+          <span class="form-error" id="err-pay_amount"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">payment_date</label>
+          <input type="date" class="form-input" id="f_pay_date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">refund_status</label>
+          <select class="form-input" id="f_pay_refund">
+            <option value="None">None</option>
+            <option value="Pending">Pending</option>
+            <option value="Processed">Processed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('payments')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecord('payments')">Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedules Modal -->
+<div class="modal-overlay" id="modal-schedules">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">📅</span>
+      <div class="modal-title" id="modal-schedules-title">Add Schedule</div>
+      <span class="modal-subtitle" id="modal-schedules-mode">INSERT</span>
+      <button class="modal-close" onclick="closeModal('schedules')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label required">schedule_id</label>
+          <input type="text" class="form-input" id="f_sch_id" placeholder="e.g. SCH001">
+          <span class="form-error" id="err-sch_id"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">train_id (FK)</label>
+          <select class="form-input" id="f_sch_train">
+            <option value="">Select Train</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">station_id (FK)</label>
+          <select class="form-input" id="f_sch_station">
+            <option value="">Select Station</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">arrival_time</label>
+          <input type="datetime-local" class="form-input" id="f_sch_arrive">
+        </div>
+        <div class="form-group">
+          <label class="form-label required">departure_time</label>
+          <input type="datetime-local" class="form-input" id="f_sch_depart">
+        </div>
+        <div class="form-group">
+          <label class="form-label">delay_minutes</label>
+          <input type="number" class="form-input" id="f_sch_delay" placeholder="0 = on time" min="0" value="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('schedules')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecord('schedules')">Save Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- SQL Setup Modal -->
+<div class="modal-overlay" id="modal-sqlsetup">
+  <div class="modal" style="width:min(700px,95vw)">
+    <div class="modal-header">
+      <span style="font-size:18px">⚙</span>
+      <div class="modal-title">SQL Setup Guide</div>
+      <button class="modal-close" onclick="closeModal('sqlsetup')">✕</button>
+    </div>
+    <div class="modal-body sql-setup">
+      <p style="font-size:0.82rem;color:var(--text2);margin-bottom:1rem;line-height:1.6">
+        Run the following SQL in MySQL Workbench / CMD to create the railway_db database and all tables with proper constraints. This UI mirrors those tables in-browser; for real database sync, use the SQL log panel to copy-paste generated INSERT/UPDATE/DELETE queries into your MySQL client.
+      </p>
+      <pre id="sql-setup-code"></pre>
+      <div style="margin-top:1rem;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="copySQLSetup()">📋 Copy SQL</button>
+        <button class="btn" onclick="downloadSQLSetup()">⬇ Download .sql</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" id="confirm-dialog">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Confirm Deletion</div>
+    <div class="confirm-msg" id="confirm-msg">This action cannot be undone. The following row will be permanently deleted:</div>
+    <div class="confirm-row-info" id="confirm-row-info"></div>
+    <div class="confirm-actions">
+      <button class="btn" onclick="cancelConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications -->
+<div class="notification" id="notification-area"></div>
+
+<script>
+// ===== DATA STORE + LOCALSTORAGE PERSISTENCE =====
+const STORAGE_KEY = 'railway_mgmt_db_v1';
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      return {
+        passengers: saved.passengers || [],
+        trains:     saved.trains     || [],
+        stations:   saved.stations   || [],
+        tickets:    saved.tickets    || [],
+        payments:   saved.payments   || [],
+        schedules:  saved.schedules  || []
+      };
+    }
+  } catch(e) { console.warn('Could not load saved data:', e); }
+  return { passengers:[], trains:[], stations:[], tickets:[], payments:[], schedules:[] };
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+    updateSaveIndicator();
+  } catch(e) { console.warn('Could not save data:', e); }
+}
+
+function updateSaveIndicator() {
+  const el = document.getElementById('save-indicator');
+  if (!el) return;
+  el.textContent = '💾 Saved ' + new Date().toLocaleTimeString();
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.opacity = '0.4'; }, 2000);
+}
+
+function clearAllData() {
+  document.getElementById('confirm-title').textContent = 'Clear All Data?';
+  document.getElementById('confirm-msg').textContent = 'This will permanently erase ALL records from every table — passengers, trains, stations, tickets, payments, and schedules. This cannot be undone.';
+  document.getElementById('confirm-row-info').textContent = Object.entries(DB).map(([t,r])=>`${t}: ${r.length} record(s)`).join('\n');
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.textContent = '🗑 Clear Everything';
+  confirmCallback = () => {
+    Object.keys(DB).forEach(t => DB[t] = []);
+    localStorage.removeItem(STORAGE_KEY);
+    ['passengers','trains','stations','tickets','payments','schedules'].forEach(t => renderTable(t));
+    updateCounts();
+    cancelConfirm();
+    toast('warning','All Data Cleared','localStorage has been wiped. All tables are now empty.');
+  };
+  document.getElementById('confirm-dialog').classList.add('open');
+}
+
+const DB = loadDB();
+
+const SORT = {};
+let confirmCallback = null;
+let editTarget = { table: null, id: null };
+
+// ===== NAVIGATION =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('tab-' + tab);
+  if (el) el.classList.add('active');
+  const nav = document.getElementById('nav-' + tab);
+  if (nav) nav.classList.add('active');
+  if (tab === 'train_passengers') renderTrainPassengersView();
+  if (tab === 'train_stations') renderTrainStationsView();
+}
+
+// ===== MODAL =====
+function openModal(table, mode, id) {
+  populateSelects(table);
+  const overlay = document.getElementById('modal-' + table);
+  if (!overlay) return;
+  overlay.classList.add('open');
+  document.getElementById('modal-' + table + '-title').textContent =
+    mode === 'add' ? `Add ${capitalize(table.slice(0,-1))}` : `Edit ${capitalize(table.slice(0,-1))}`;
+  document.getElementById('modal-' + table + '-mode').textContent = mode === 'add' ? 'INSERT' : 'UPDATE';
+
+  clearErrors(table);
+
+  if (mode === 'add') {
+    clearForm(table);
+    editTarget = { table: null, id: null };
+    if (table === 'tickets') {
+      document.getElementById('f_tick_train').addEventListener('change', checkTicketAvailability);
+      document.getElementById('f_tick_date').addEventListener('change', checkTicketAvailability);
+    }
+  } else {
+    editTarget = { table, id };
+    const row = DB[table].find(r => getPK(table, r) === id);
+    if (row) populateForm(table, row);
+  }
+}
+
+function closeModal(table) {
+  const overlay = document.getElementById('modal-' + table);
+  if (overlay) overlay.classList.remove('open');
+}
+
+function clearForm(table) {
+  const maps = {
+    passengers: ['f_pass_id','f_pass_name','f_pass_age','f_pass_gender','f_pass_phone'],
+    trains: ['f_train_id','f_train_name','f_train_source','f_train_dest','f_train_seats'],
+    stations: ['f_stn_id','f_stn_name','f_stn_location','f_stn_platform'],
+    tickets: ['f_tick_id','f_tick_train','f_tick_pass','f_tick_seat','f_tick_date'],
+    payments: ['f_pay_id','f_pay_ticket','f_pay_pass','f_pay_amount','f_pay_date','f_pay_refund'],
+    schedules: ['f_sch_id','f_sch_train','f_sch_station','f_sch_arrive','f_sch_depart','f_sch_delay']
+  };
+  (maps[table]||[]).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.tagName === 'SELECT' ? el.selectedIndex = 0 : el.value = ''; }
+  });
+  if (table === 'schedules') document.getElementById('f_sch_delay').value = '0';
+}
+
+function populateForm(table, row) {
+  if (table === 'passengers') {
+    document.getElementById('f_pass_id').value = row.passenger_id; document.getElementById('f_pass_id').disabled = true;
+    document.getElementById('f_pass_name').value = row.name || '';
+    document.getElementById('f_pass_age').value = row.age || '';
+    document.getElementById('f_pass_gender').value = row.gender || '';
+    document.getElementById('f_pass_phone').value = row.phone_no || '';
+  } else if (table === 'trains') {
+    document.getElementById('f_train_id').value = row.train_id; document.getElementById('f_train_id').disabled = true;
+    document.getElementById('f_train_name').value = row.train_name || '';
+    document.getElementById('f_train_source').value = row.source || '';
+    document.getElementById('f_train_dest').value = row.destination || '';
+    document.getElementById('f_train_seats').value = row.total_seats || '';
+  } else if (table === 'stations') {
+    document.getElementById('f_stn_id').value = row.station_id; document.getElementById('f_stn_id').disabled = true;
+    document.getElementById('f_stn_name').value = row.station_name || '';
+    document.getElementById('f_stn_location').value = row.location || '';
+    document.getElementById('f_stn_platform').value = row.platform_no || '';
+  } else if (table === 'tickets') {
+    document.getElementById('f_tick_id').value = row.ticket_id; document.getElementById('f_tick_id').disabled = true;
+    document.getElementById('f_tick_train').value = row.train_id || '';
+    document.getElementById('f_tick_pass').value = row.passenger_id || '';
+    document.getElementById('f_tick_seat').value = row.seat_no || '';
+    document.getElementById('f_tick_date').value = row.journey_date || '';
+  } else if (table === 'payments') {
+    document.getElementById('f_pay_id').value = row.payment_id; document.getElementById('f_pay_id').disabled = true;
+    document.getElementById('f_pay_ticket').value = row.ticket_id || '';
+    document.getElementById('f_pay_pass').value = row.passenger_id || '';
+    document.getElementById('f_pay_amount').value = row.amount || '';
+    document.getElementById('f_pay_date').value = row.payment_date || '';
+    document.getElementById('f_pay_refund').value = row.refund_status || 'None';
+  } else if (table === 'schedules') {
+    document.getElementById('f_sch_id').value = row.schedule_id; document.getElementById('f_sch_id').disabled = true;
+    document.getElementById('f_sch_train').value = row.train_id || '';
+    document.getElementById('f_sch_station').value = row.station_id || '';
+    document.getElementById('f_sch_arrive').value = row.arrival_time || '';
+    document.getElementById('f_sch_depart').value = row.departure_time || '';
+    document.getElementById('f_sch_delay').value = row.delay_minutes || 0;
+  }
+}
+
+function populateSelects(table) {
+  if (table === 'tickets' || table === 'payments' || table === 'schedules') {
+    ['f_tick_train','f_sch_train','f_pay_ticket'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'f_pay_ticket') {
+        el.innerHTML = '<option value="">Select Ticket</option>' +
+          DB.tickets.map(t => `<option value="${t.ticket_id}">${t.ticket_id} — Seat ${t.seat_no} (${t.status})</option>`).join('');
+      } else {
+        el.innerHTML = '<option value="">Select Train</option>' +
+          DB.trains.map(t => `<option value="${t.train_id}">${t.train_id} — ${t.train_name}</option>`).join('');
+      }
+    });
+    ['f_tick_pass','f_pay_pass'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = '<option value="">Select Passenger</option>' +
+        DB.passengers.map(p => `<option value="${p.passenger_id}">${p.passenger_id} — ${p.name}</option>`).join('');
+    });
+    const schStn = document.getElementById('f_sch_station');
+    if (schStn) {
+      schStn.innerHTML = '<option value="">Select Station</option>' +
+        DB.stations.map(s => `<option value="${s.station_id}">${s.station_id} — ${s.station_name}</option>`).join('');
+    }
+  }
+}
+
+// ===== SAVE RECORD =====
+function saveRecord(table) {
+  const errors = validateForm(table);
+  if (errors.length) return;
+
+  const isEdit = editTarget.table === table;
+  const data = getFormData(table);
+  const pk = getPK(table, data);
+
+  // Duplicate check for new records
+  if (!isEdit) {
+    const dup = DB[table].find(r => getPK(table, r) === pk);
+    if (dup) {
+      showError(table, pk);
+      toast('error', 'Duplicate Entry', `${pk} already exists in ${table}. No duplicates allowed.`);
+      return;
+    }
+    // Seat duplicate check for tickets
+    if (table === 'tickets') {
+      const seatDup = DB.tickets.find(t =>
+        t.train_id === data.train_id && t.seat_no === data.seat_no &&
+        t.journey_date === data.journey_date && t.status !== 'Cancelled'
+      );
+      if (seatDup) {
+        toast('error', 'Seat Already Booked', `Seat ${data.seat_no} on Train ${data.train_id} on ${data.journey_date} is already booked.`);
+        return;
+      }
+    }
+    DB[table].push(data);
+    saveDB();
+    logSQL(table, genInsertSQL(table, data), true);
+    toast('success', 'Record Added', `${pk} has been inserted into ${table}.`);
+    closeModal(table);
+    renderTable(table);
+    highlightRow(table, pk, 'new');
+  } else {
+    const idx = DB[table].findIndex(r => getPK(table, r) === editTarget.id);
+    if (idx !== -1) {
+      const old = {...DB[table][idx]};
+      DB[table][idx] = { ...DB[table][idx], ...data };
+      saveDB();
+      logSQL(table, genUpdateSQL(table, data, editTarget.id), true);
+      toast('info', 'Record Updated', `${editTarget.id} in ${table} has been updated.`);
+      closeModal(table);
+      renderTable(table);
+      highlightRow(table, editTarget.id, 'update');
+      editTarget = { table: null, id: null };
+    }
+  }
+
+  updateCounts();
+  enableField(table);
+}
+
+function enableField(table) {
+  const maps = {
+    passengers: 'f_pass_id', trains: 'f_train_id', stations: 'f_stn_id',
+    tickets: 'f_tick_id', payments: 'f_pay_id', schedules: 'f_sch_id'
+  };
+  const el = document.getElementById(maps[table]);
+  if (el) el.disabled = false;
+}
+
+// ===== FORM DATA GETTERS =====
+function getFormData(table) {
+  if (table === 'passengers') return {
+    passenger_id: v('f_pass_id'), name: v('f_pass_name'),
+    age: parseInt(v('f_pass_age')), gender: v('f_pass_gender'), phone_no: v('f_pass_phone')
+  };
+  if (table === 'trains') return {
+    train_id: v('f_train_id'), train_name: v('f_train_name'), source: v('f_train_source'),
+    destination: v('f_train_dest'), total_seats: parseInt(v('f_train_seats'))
+  };
+  if (table === 'stations') return {
+    station_id: v('f_stn_id'), station_name: v('f_stn_name'),
+    location: v('f_stn_location'), platform_no: parseInt(v('f_stn_platform')) || null
+  };
+  if (table === 'tickets') return {
+    ticket_id: v('f_tick_id'), train_id: v('f_tick_train'), passenger_id: v('f_tick_pass'),
+    seat_no: v('f_tick_seat'), journey_date: v('f_tick_date'), status: 'Booked'
+  };
+  if (table === 'payments') return {
+    payment_id: v('f_pay_id'), ticket_id: v('f_pay_ticket'), passenger_id: v('f_pay_pass'),
+    amount: parseFloat(v('f_pay_amount')), payment_date: v('f_pay_date'), refund_status: v('f_pay_refund')
+  };
+  if (table === 'schedules') return {
+    schedule_id: v('f_sch_id'), train_id: v('f_sch_train'), station_id: v('f_sch_station'),
+    arrival_time: v('f_sch_arrive'), departure_time: v('f_sch_depart'),
+    delay_minutes: parseInt(v('f_sch_delay')) || 0
+  };
+}
+
+function v(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function getPK(table, row) {
+  const map = { passengers:'passenger_id', trains:'train_id', stations:'station_id',
+    tickets:'ticket_id', payments:'payment_id', schedules:'schedule_id' };
+  return row[map[table]];
+}
+
+// ===== VALIDATION =====
+function validateForm(table) {
+  clearErrors(table);
+  const errors = [];
+  const err = (id, msg) => {
+    const el = document.getElementById('err-' + id);
+    const inp = document.getElementById('f_' + id);
+    if (el) { el.textContent = msg; el.classList.add('show'); }
+    if (inp) inp.classList.add('error');
+    errors.push(msg);
+  };
+
+  if (table === 'passengers') {
+    if (!v('f_pass_id')) err('pass_id','passenger_id cannot be NULL (PRIMARY KEY)');
+    if (!v('f_pass_name')) err('pass_name','Name is required');
+    const age = parseInt(v('f_pass_age'));
+    if (!v('f_pass_age') || isNaN(age) || age <= 0) err('pass_age','Age must be greater than 0');
+    if (!v('f_pass_gender')) err('pass_gender','Gender must be Male, Female or Other');
+    const phone = v('f_pass_phone');
+    if (phone && !/^\d{10}$/.test(phone)) err('pass_phone','Phone must be 10 digits');
+  } else if (table === 'trains') {
+    if (!v('f_train_id')) err('train_id','train_id cannot be NULL (PRIMARY KEY)');
+    if (!v('f_train_name')) errors.push('Train name required');
+    if (!v('f_train_source')) errors.push('Source required');
+    if (!v('f_train_dest')) errors.push('Destination required');
+    const seats = parseInt(v('f_train_seats'));
+    if (!v('f_train_seats') || seats <= 0) err('train_seats','Total seats must be > 0');
+  } else if (table === 'stations') {
+    if (!v('f_stn_id')) err('stn_id','station_id cannot be NULL (PRIMARY KEY)');
+    if (!v('f_stn_name')) errors.push('Station name required');
+  } else if (table === 'tickets') {
+    if (!v('f_tick_id')) err('tick_id','ticket_id cannot be NULL (PRIMARY KEY)');
+    if (!v('f_tick_train')) err('tick_train','train_id (FK) is required');
+    if (!v('f_tick_pass')) err('tick_pass','passenger_id (FK) is required');
+    if (!v('f_tick_seat')) err('tick_seat','Seat number is required');
+    if (!v('f_tick_date')) err('tick_date','Journey date is required');
+    // FK check
+    if (v('f_tick_train') && !DB.trains.find(t => t.train_id === v('f_tick_train')))
+      err('tick_train','Train not found in trains table');
+    if (v('f_tick_pass') && !DB.passengers.find(p => p.passenger_id === v('f_tick_pass')))
+      err('tick_pass','Passenger not found in passengers table');
+  } else if (table === 'payments') {
+    if (!v('f_pay_id')) err('pay_id','payment_id cannot be NULL (PRIMARY KEY)');
+    if (!v('f_pay_ticket')) err('pay_ticket','ticket_id (FK) is required');
+    if (!v('f_pay_pass')) errors.push('passenger_id required');
+    const amt = parseFloat(v('f_pay_amount'));
+    if (!v('f_pay_amount') || isNaN(amt) || amt <= 0) err('pay_amount','Amount must be > 0');
+    if (!v('f_pay_date')) errors.push('Payment date required');
+  } else if (table === 'schedules') {
+    if (!v('f_sch_id')) err('sch_id','schedule_id cannot be NULL (PRIMARY KEY)');
+    if (!v('f_sch_train')) errors.push('Train required');
+    if (!v('f_sch_station')) errors.push('Station required');
+    if (!v('f_sch_arrive')) errors.push('Arrival time required');
+    if (!v('f_sch_depart')) errors.push('Departure time required');
+  }
+
+  return errors;
+}
+
+function clearErrors(table) {
+  document.querySelectorAll(`#modal-${table} .form-error`).forEach(e => { e.classList.remove('show'); e.textContent=''; });
+  document.querySelectorAll(`#modal-${table} .form-input`).forEach(e => e.classList.remove('error'));
+}
+
+function showError(table, pk) {
+  // highlight PK field as duplicate
+}
+
+// ===== DELETE =====
+function deleteRecord(table, id) {
+  const row = DB[table].find(r => getPK(table, r) === id);
+  if (!row) return;
+  const rowStr = JSON.stringify(row, null, 2);
+
+  document.getElementById('confirm-title').textContent = `Delete from ${table}?`;
+  document.getElementById('confirm-msg').textContent =
+    `This will permanently delete the following row. If this record has foreign key references (e.g. tickets referencing a passenger), those records may become orphaned.`;
+  document.getElementById('confirm-row-info').textContent = rowStr;
+
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.textContent = '🗑 Delete Row';
+  confirmCallback = () => {
+    // Check FK dependencies
+    let fkWarning = '';
+    if (table === 'passengers') {
+      const tix = DB.tickets.filter(t => t.passenger_id === id);
+      if (tix.length) fkWarning = `\n⚠ Also found ${tix.length} ticket(s) referencing this passenger.`;
+    }
+    if (table === 'trains') {
+      const tix = DB.tickets.filter(t => t.train_id === id);
+      if (tix.length) fkWarning = `\n⚠ Also found ${tix.length} ticket(s) referencing this train.`;
+    }
+
+    const sql = genDeleteSQL(table, id);
+    DB[table] = DB[table].filter(r => getPK(table, r) !== id);
+    saveDB();
+    logSQL(table, sql, true);
+    renderTable(table);
+    updateCounts();
+    toast('warning', 'Row Deleted', `${id} removed from ${table}.${fkWarning}`);
+    cancelConfirm();
+  };
+
+  document.getElementById('confirm-dialog').classList.add('open');
+}
+
+function cancelRecord(table, id) {
+  // Cancel ticket
+  const idx = DB[table].findIndex(r => getPK(table, r) === id);
+  if (idx === -1) return;
+  const old = {...DB[table][idx]};
+  DB[table][idx].status = 'Cancelled';
+  saveDB();
+  const sql = `<span class="kw">UPDATE</span> <span class="tbl">${table}</span> <span class="kw">SET</span> status = <span class="val">'Cancelled'</span> <span class="kw">WHERE</span> ticket_id = <span class="val">'${id}'</span>;`;
+  logSQL(table, sql, true);
+  renderTable(table);
+  toast('warning', 'Ticket Cancelled', `Ticket ${id} has been cancelled. Slot is now available.`);
+  highlightRow(table, id, 'update');
+}
+
+function cancelConfirm() {
+  document.getElementById('confirm-dialog').classList.remove('open');
+  confirmCallback = null;
+}
+document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+  if (confirmCallback) confirmCallback();
+});
+
+// ===== RENDER TABLES =====
+function renderTable(table) {
+  const tbody = document.getElementById('tbody-' + table);
+  if (!tbody) return;
+  const data = DB[table];
+
+  if (data.length === 0) {
+    const icons = { passengers:'👤', trains:'🚂', stations:'🏛', tickets:'🎫', payments:'💳', schedules:'📅' };
+    const cols = { passengers:6, trains:7, stations:5, tickets:7, payments:7, schedules:8 };
+    tbody.innerHTML = `<tr><td colspan="${cols[table]}"><div class="empty-state"><div class="empty-icon">${icons[table]}</div>No records. Slot is empty.</div></td></tr>`;
+    renderStats(table);
+    return;
+  }
+
+  tbody.innerHTML = data.map(row => renderRow(table, row)).join('');
+  renderStats(table);
+}
+
+function renderRow(table, row) {
+  if (table === 'passengers') {
+    const gBadge = row.gender === 'Male' ? 'badge-male' : row.gender === 'Female' ? 'badge-female' : 'badge-other';
+    return `<tr id="row-${row.passenger_id}">
+      <td class="pk">${row.passenger_id}</td>
+      <td style="color:var(--text)">${row.name}</td>
+      <td>${row.age}</td>
+      <td><span class="badge ${gBadge}">${row.gender}</span></td>
+      <td>${row.phone_no||'—'}</td>
+      <td><div class="action-cell">
+        <button class="action-btn edit" onclick="openModal('passengers','edit','${row.passenger_id}')">✏ Edit</button>
+        <button class="action-btn del" onclick="deleteRecord('passengers','${row.passenger_id}')">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }
+  if (table === 'trains') {
+    const booked = DB.tickets.filter(t => t.train_id === row.train_id && t.status !== 'Cancelled').length;
+    const pct = row.total_seats ? Math.round((booked/row.total_seats)*100) : 0;
+    const cls = pct >= 90 ? 'badge-danger' : pct >= 60 ? 'badge-warning' : 'badge-success';
+    return `<tr id="row-${row.train_id}">
+      <td class="pk">${row.train_id}</td>
+      <td style="color:var(--text)">${row.train_name}</td>
+      <td>${row.source}</td>
+      <td>${row.destination}</td>
+      <td>${row.total_seats}</td>
+      <td><span class="badge ${cls}">${booked}/${row.total_seats} (${pct}%)</span></td>
+      <td><div class="action-cell">
+        <button class="action-btn edit" onclick="openModal('trains','edit','${row.train_id}')">✏ Edit</button>
+        <button class="action-btn del" onclick="deleteRecord('trains','${row.train_id}')">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }
+  if (table === 'stations') {
+    return `<tr id="row-${row.station_id}">
+      <td class="pk">${row.station_id}</td>
+      <td style="color:var(--text)">${row.station_name}</td>
+      <td>${row.location||'—'}</td>
+      <td>${row.platform_no||'—'}</td>
+      <td><div class="action-cell">
+        <button class="action-btn edit" onclick="openModal('stations','edit','${row.station_id}')">✏ Edit</button>
+        <button class="action-btn del" onclick="deleteRecord('stations','${row.station_id}')">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }
+  if (table === 'tickets') {
+    const sCls = row.status === 'Booked' ? 'badge-success' : 'badge-danger';
+    return `<tr id="row-${row.ticket_id}">
+      <td class="pk">${row.ticket_id}</td>
+      <td class="fk">${row.train_id}</td>
+      <td class="fk">${row.passenger_id}</td>
+      <td>${row.journey_date}</td>
+      <td>${row.seat_no}</td>
+      <td><span class="badge ${sCls}">${row.status}</span></td>
+      <td><div class="action-cell">
+        ${row.status === 'Booked' ? `<button class="action-btn del" onclick="cancelRecord('tickets','${row.ticket_id}')">✕ Cancel</button>` : '<span style="color:var(--text3);font-size:0.7rem">cancelled</span>'}
+        <button class="action-btn del" onclick="deleteRecord('tickets','${row.ticket_id}')">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }
+  if (table === 'payments') {
+    const rCls = row.refund_status === 'Processed' ? 'badge-success' : row.refund_status === 'Pending' ? 'badge-warning' : 'badge-info';
+    return `<tr id="row-${row.payment_id}">
+      <td class="pk">${row.payment_id}</td>
+      <td class="fk">${row.ticket_id}</td>
+      <td class="fk">${row.passenger_id}</td>
+      <td style="color:var(--green)">₹${row.amount.toLocaleString()}</td>
+      <td>${row.payment_date}</td>
+      <td><span class="badge ${rCls}">${row.refund_status}</span></td>
+      <td><div class="action-cell">
+        <button class="action-btn edit" onclick="openModal('payments','edit','${row.payment_id}')">✏ Edit</button>
+        <button class="action-btn del" onclick="deleteRecord('payments','${row.payment_id}')">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }
+  if (table === 'schedules') {
+    const late = row.delay_minutes > 0;
+    const dCls = late ? 'badge-danger' : 'badge-success';
+    const dText = late ? `Late ${row.delay_minutes}m` : 'On Time';
+    return `<tr id="row-${row.schedule_id}">
+      <td class="pk">${row.schedule_id}</td>
+      <td class="fk">${row.train_id}</td>
+      <td class="fk">${row.station_id}</td>
+      <td>${row.arrival_time ? row.arrival_time.replace('T',' ') : '—'}</td>
+      <td>${row.departure_time ? row.departure_time.replace('T',' ') : '—'}</td>
+      <td><span class="badge ${dCls}">${dText}</span></td>
+      <td style="color:var(--text3);font-family:var(--mono)">${row.delay_minutes || 0} min</td>
+      <td><div class="action-cell">
+        <button class="action-btn edit" onclick="openModal('schedules','edit','${row.schedule_id}')">✏ Edit</button>
+        <button class="action-btn del" onclick="deleteRecord('schedules','${row.schedule_id}')">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }
+}
+
+// ===== STATS =====
+function renderStats(table) {
+  const bar = document.getElementById('stats-' + table);
+  if (!bar) return;
+  const data = DB[table];
+  let html = `<div class="stat-pill"><div class="stat-dot" style="background:var(--accent)"></div>Total: <span class="stat-num">${data.length}</span></div>`;
+
+  if (table === 'passengers') {
+    const m = data.filter(p => p.gender==='Male').length;
+    const f = data.filter(p => p.gender==='Female').length;
+    const o = data.filter(p => p.gender==='Other').length;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:#66ccff"></div>Male: <span class="stat-num">${m}</span></div>`;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:#ffb3d1"></div>Female: <span class="stat-num">${f}</span></div>`;
+    if (o) html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--purple)"></div>Other: <span class="stat-num">${o}</span></div>`;
+    if (data.length) {
+      const avgAge = Math.round(data.reduce((a,p)=>a+(p.age||0),0)/data.length);
+      html += `<div class="stat-pill">Avg Age: <span class="stat-num">${avgAge}</span></div>`;
+    }
+  } else if (table === 'trains') {
+    const totalSeats = data.reduce((a,t)=>a+t.total_seats,0);
+    const booked = DB.tickets.filter(t=>t.status!=='Cancelled').length;
+    html += `<div class="stat-pill">Total Seats: <span class="stat-num">${totalSeats}</span></div>`;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--green)"></div>Booked Seats: <span class="stat-num">${booked}</span></div>`;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--text3)"></div>Available: <span class="stat-num">${totalSeats-booked}</span></div>`;
+  } else if (table === 'tickets') {
+    const active = data.filter(t=>t.status==='Booked').length;
+    const cancelled = data.filter(t=>t.status==='Cancelled').length;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--green)"></div>Booked: <span class="stat-num">${active}</span></div>`;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--red)"></div>Cancelled: <span class="stat-num">${cancelled}</span></div>`;
+  } else if (table === 'payments') {
+    const total = data.reduce((a,p)=>a+p.amount,0);
+    const refunded = data.filter(p=>p.refund_status==='Processed').reduce((a,p)=>a+p.amount,0);
+    const pending = data.filter(p=>p.refund_status==='Pending').length;
+    html += `<div class="stat-pill">Total Revenue: <span class="stat-num">₹${total.toLocaleString()}</span></div>`;
+    if (refunded) html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--red)"></div>Refunded: <span class="stat-num">₹${refunded.toLocaleString()}</span></div>`;
+    if (pending) html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--amber)"></div>Pending Refunds: <span class="stat-num">${pending}</span></div>`;
+  } else if (table === 'schedules') {
+    const late = data.filter(s=>s.delay_minutes>0).length;
+    html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--green)"></div>On Time: <span class="stat-num">${data.length-late}</span></div>`;
+    if (late) html += `<div class="stat-pill"><div class="stat-dot" style="background:var(--red)"></div>Delayed: <span class="stat-num">${late}</span></div>`;
+  }
+
+  bar.innerHTML = html;
+}
+
+// ===== JOIN VIEWS =====
+function renderTrainPassengersView() {
+  const tbody = document.getElementById('tbody-train_passengers');
+  if (!tbody) return;
+  const rows = DB.tickets.map(t => {
+    const train = DB.trains.find(tr => tr.train_id === t.train_id);
+    const pass = DB.passengers.find(p => p.passenger_id === t.passenger_id);
+    const sCls = t.status === 'Booked' ? 'badge-success' : 'badge-danger';
+    return `<tr>
+      <td class="pk">${t.ticket_id}</td>
+      <td class="fk">${t.train_id}</td>
+      <td style="color:var(--text)">${train ? train.train_name : '—'}</td>
+      <td class="fk">${t.passenger_id}</td>
+      <td style="color:var(--text)">${pass ? pass.name : '—'}</td>
+      <td>${t.seat_no}</td>
+      <td>${t.journey_date}</td>
+      <td><span class="badge ${sCls}">${t.status}</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🔗</div>No ticket data yet.</div></td></tr>`;
+}
+
+function renderTrainStationsView() {
+  const tbody = document.getElementById('tbody-train_stations');
+  if (!tbody) return;
+  const rows = DB.schedules.map(s => {
+    const train = DB.trains.find(t => t.train_id === s.train_id);
+    const stn = DB.stations.find(st => st.station_id === s.station_id);
+    const late = s.delay_minutes > 0;
+    const dCls = late ? 'badge-danger' : 'badge-success';
+    return `<tr>
+      <td class="pk">${s.schedule_id}</td>
+      <td class="fk">${s.train_id}</td>
+      <td style="color:var(--text)">${train ? train.train_name : '—'}</td>
+      <td class="fk">${s.station_id}</td>
+      <td style="color:var(--text)">${stn ? stn.station_name : '—'}</td>
+      <td>${stn ? (stn.platform_no||'—') : '—'}</td>
+      <td>${s.arrival_time ? s.arrival_time.replace('T',' ') : '—'}</td>
+      <td>${s.departure_time ? s.departure_time.replace('T',' ') : '—'}</td>
+      <td><span class="badge ${dCls}">${late ? `Late ${s.delay_minutes}m` : 'On Time'}</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">🗺</div>No schedule data yet.</div></td></tr>`;
+}
+
+// ===== TICKET AVAILABILITY =====
+function checkTicketAvailability() {
+  const trainId = v('f_tick_train');
+  const date = v('f_tick_date');
+  const info = document.getElementById('avail-info');
+  if (!trainId || !date) { info.style.display='none'; return; }
+  const train = DB.trains.find(t => t.train_id === trainId);
+  if (!train) { info.style.display='none'; return; }
+  const booked = DB.tickets.filter(t => t.train_id === trainId && t.journey_date === date && t.status !== 'Cancelled').length;
+  const avail = train.total_seats - booked;
+  const cls = avail === 0 ? 'badge-danger' : avail < 10 ? 'badge-warning' : 'badge-success';
+  info.style.display = 'flex';
+  info.innerHTML = `<div class="avail-card">
+    <span style="color:var(--text3)">Availability for ${trainId} on ${date}:</span>
+    <span class="badge ${cls}">${avail} seats available</span>
+    <span style="color:var(--text3)">(${booked}/${train.total_seats} booked)</span>
+  </div>`;
+  if (avail === 0) toast('error','No Seats Available',`Train ${trainId} is fully booked on ${date}.`);
+}
+
+function checkAvailability() {
+  if (DB.trains.length === 0) { toast('info','No Trains','Add trains first to check availability.'); return; }
+  openModal('tickets','add');
+}
+
+// ===== SORTING =====
+function sortTable(table, col) {
+  const key = table + '_' + col;
+  SORT[key] = SORT[key] === 'asc' ? 'desc' : 'asc';
+  DB[table].sort((a,b) => {
+    const va = a[col], vb = b[col];
+    const cmp = typeof va === 'number' ? va - vb : String(va||'').localeCompare(String(vb||''));
+    return SORT[key] === 'asc' ? cmp : -cmp;
+  });
+  renderTable(table);
+}
+
+// ===== FILTER =====
+function filterTable(table, q) {
+  const rows = document.querySelectorAll(`#tbody-${table} tr`);
+  const lq = q.toLowerCase();
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(lq) ? '' : 'none';
+  });
+}
+
+// ===== HIGHLIGHT =====
+function highlightRow(table, id, type) {
+  const row = document.getElementById('row-' + id);
+  if (!row) return;
+  row.classList.add('highlight-' + type);
+  setTimeout(() => row.classList.remove('highlight-' + type), 2100);
+}
+
+// ===== SQL LOG =====
+function logSQL(table, sql, ok) {
+  const log = document.getElementById('log-' + table);
+  if (!log) return;
+  const now = new Date().toLocaleTimeString();
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `<span class="log-time">${now}</span><span class="log-sql">${sql}</span><span class="${ok?'log-ok':'log-err'}">${ok?'OK':'ERR'}</span>`;
+  log.insertBefore(entry, log.firstChild);
+}
+
+function clearLog(table) {
+  const log = document.getElementById('log-' + table);
+  if (log) log.innerHTML = '';
+}
+
+// ===== SQL GENERATORS =====
+function genInsertSQL(table, data) {
+  const cols = Object.keys(data);
+  const vals = Object.values(data).map(v => v === null || v === undefined ? 'NULL' : `<span class="val">'${v}'</span>`);
+  return `<span class="kw">INSERT INTO</span> <span class="tbl">${table}</span> (${cols.join(', ')}) <span class="kw">VALUES</span> (${vals.join(', ')});`;
+}
+
+function genUpdateSQL(table, data, pk) {
+  const pkCol = { passengers:'passenger_id',trains:'train_id',stations:'station_id',tickets:'ticket_id',payments:'payment_id',schedules:'schedule_id' }[table];
+  const sets = Object.entries(data).filter(([k])=>k!==pkCol)
+    .map(([k,v])=>`${k} = <span class="val">'${v}'</span>`).join(', ');
+  return `<span class="kw">UPDATE</span> <span class="tbl">${table}</span> <span class="kw">SET</span> ${sets} <span class="kw">WHERE</span> ${pkCol} = <span class="val">'${pk}'</span>;`;
+}
+
+function genDeleteSQL(table, id) {
+  const pkCol = { passengers:'passenger_id',trains:'train_id',stations:'station_id',tickets:'ticket_id',payments:'payment_id',schedules:'schedule_id' }[table];
+  return `<span class="kw">DELETE FROM</span> <span class="tbl">${table}</span> <span class="kw">WHERE</span> ${pkCol} = <span class="val">'${id}'</span>;`;
+}
+
+// ===== COUNTS =====
+function updateCounts() {
+  ['passengers','trains','stations','tickets','payments','schedules'].forEach(t => {
+    const el = document.getElementById('cnt-' + t);
+    if (el) el.textContent = DB[t].length;
+  });
+}
+
+// ===== EXPORT SQL =====
+function exportSQL() {
+  let sql = '-- Railway Management System Export\n-- Generated: ' + new Date().toISOString() + '\n\n';
+  Object.entries(DB).forEach(([table, rows]) => {
+    if (!rows.length) return;
+    sql += `-- Table: ${table}\n`;
+    rows.forEach(row => {
+      const cols = Object.keys(row);
+      const vals = Object.values(row).map(v => v === null ? 'NULL' : `'${String(v).replace(/'/g,"''")}'`);
+      sql += `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${vals.join(', ')});\n`;
+    });
+    sql += '\n';
+  });
+  const blob = new Blob([sql], {type:'text/sql'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'railway_export.sql';
+  a.click();
+  toast('success','Export Complete','railway_export.sql has been downloaded.');
+}
+
+// ===== SQL SETUP =====
+const setupSQL = `-- =============================================
+-- RAILWAY MANAGEMENT SYSTEM — SCHEMA SETUP
+-- Run this in MySQL CMD or Workbench
+-- =============================================
+
+CREATE DATABASE IF NOT EXISTS railway_db;
+USE railway_db;
+
+-- 1. PASSENGERS
+CREATE TABLE IF NOT EXISTS passengers (
+  passenger_id  VARCHAR(20)  NOT NULL,
+  name          VARCHAR(100) NOT NULL,
+  age           INT          NOT NULL CHECK (age > 0),
+  gender        ENUM('Male','Female','Other') NOT NULL,
+  phone_no      CHAR(10)     NULL,
+  PRIMARY KEY (passenger_id),
+  UNIQUE KEY uq_phone (phone_no),
+  CONSTRAINT chk_age CHECK (age > 0)
+) ENGINE=InnoDB;
+
+-- 2. TRAINS
+CREATE TABLE IF NOT EXISTS trains (
+  train_id     VARCHAR(20)  NOT NULL,
+  train_name   VARCHAR(100) NOT NULL,
+  source       VARCHAR(100) NOT NULL,
+  destination  VARCHAR(100) NOT NULL,
+  total_seats  INT          NOT NULL CHECK (total_seats > 0),
+  PRIMARY KEY (train_id)
+) ENGINE=InnoDB;
+
+-- 3. STATIONS
+CREATE TABLE IF NOT EXISTS stations (
+  station_id   VARCHAR(20)  NOT NULL,
+  station_name VARCHAR(100) NOT NULL,
+  location     VARCHAR(100) NULL,
+  platform_no  INT          NULL,
+  PRIMARY KEY (station_id)
+) ENGINE=InnoDB;
+
+-- 4. TICKETS
+CREATE TABLE IF NOT EXISTS tickets (
+  ticket_id     VARCHAR(20)  NOT NULL,
+  train_id      VARCHAR(20)  NULL,
+  passenger_id  VARCHAR(20)  NULL,
+  journey_date  DATE         NOT NULL,
+  seat_no       VARCHAR(10)  NOT NULL,
+  status        ENUM('Booked','Cancelled') DEFAULT 'Booked',
+  PRIMARY KEY (ticket_id),
+  UNIQUE KEY uq_seat (train_id, seat_no, journey_date),
+  FOREIGN KEY (train_id)     REFERENCES trains(train_id)     ON DELETE SET NULL,
+  FOREIGN KEY (passenger_id) REFERENCES passengers(passenger_id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 5. PAYMENTS
+CREATE TABLE IF NOT EXISTS payments (
+  payment_id    VARCHAR(20)   NOT NULL,
+  ticket_id     VARCHAR(20)   NULL,
+  passenger_id  VARCHAR(20)   NULL,
+  amount        DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+  payment_date  DATE          NOT NULL,
+  refund_status ENUM('None','Pending','Processed') DEFAULT 'None',
+  PRIMARY KEY (payment_id),
+  FOREIGN KEY (ticket_id)    REFERENCES tickets(ticket_id)       ON DELETE SET NULL,
+  FOREIGN KEY (passenger_id) REFERENCES passengers(passenger_id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 6. SCHEDULES
+CREATE TABLE IF NOT EXISTS schedules (
+  schedule_id    VARCHAR(20) NOT NULL,
+  train_id       VARCHAR(20) NULL,
+  station_id     VARCHAR(20) NULL,
+  arrival_time   DATETIME    NULL,
+  departure_time DATETIME    NULL,
+  delay_minutes  INT         DEFAULT 0,
+  PRIMARY KEY (schedule_id),
+  FOREIGN KEY (train_id)   REFERENCES trains(train_id)     ON DELETE SET NULL,
+  FOREIGN KEY (station_id) REFERENCES stations(station_id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- =============================================
+-- CONNECTING FROM VS CODE / CMD
+-- npm install mysql2
+-- =============================================
+
+/*
+const mysql = require('mysql2');
+const conn  = mysql.createConnection({
+  host    : 'localhost',
+  user    : 'root',
+  password: 'yourpassword',
+  database: 'railway_db'
+});
+conn.connect(err => {
+  if (err) throw err;
+  console.log('Connected to railway_db');
+});
+
+// Example insert
+conn.execute(
+  'INSERT INTO passengers VALUES (?,?,?,?,?)',
+  ['P001','Aditya',20,'Male','9876543210'],
+  (err, results) => { if (err) throw err; console.log(results); }
+);
+*/`;
+
+function showSQLSetup() {
+  document.getElementById('sql-setup-code').textContent = setupSQL.replace(/<[^>]+>/g,'');
+  document.getElementById('modal-sqlsetup').classList.add('open');
+}
+
+function copySQLSetup() {
+  navigator.clipboard.writeText(setupSQL.replace(/<[^>]+>/g,'')).then(()=>toast('success','Copied!','SQL schema copied to clipboard.'));
+}
+
+function downloadSQLSetup() {
+  const blob = new Blob([setupSQL.replace(/<[^>]+>/g,'')],{type:'text/sql'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'railway_schema.sql';
+  a.click();
+  toast('success','Downloaded','railway_schema.sql downloaded.');
+}
+
+// ===== TOASTS =====
+function toast(type, title, msg) {
+  const icons = { success:'✓', error:'✕', info:'ℹ', warning:'⚠' };
+  const area = document.getElementById('notification-area');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="toast-icon">${icons[type]||'•'}</span><div class="toast-content"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>`;
+  area.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(30px)'; t.style.transition='all 0.3s'; setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+// ===== HELPERS =====
+function capitalize(s) { return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+// ===== INIT =====
+['passengers','trains','stations','tickets','payments','schedules'].forEach(t => renderTable(t));
+updateCounts();
+const hasData = Object.values(DB).some(arr => arr.length > 0);
+if (hasData) {
+  const total = Object.values(DB).reduce((a, arr) => a + arr.length, 0);
+  toast('success', 'Data Restored', `${total} record(s) loaded from localStorage.`);
+} else {
+  toast('info','Welcome','Railway Management System loaded. Click "+ Add" buttons to begin populating tables. Use "⚙ SQL Setup" for schema.');
+}
+</script>
+</body>
+</html>
